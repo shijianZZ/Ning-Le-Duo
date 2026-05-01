@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>柠乐多柠檬茶铺 - 在线点餐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #07c160;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            width: 300px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #07c160;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .cart-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: #07c160;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .menu-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .menu-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-item-image span {
+            font-size: 60px;
+        }
+
+        .menu-item-info {
+            padding: 15px;
+        }
+
+        .menu-item-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .menu-item-desc {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-item-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #07c160;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: flex-end;
+        }
+
+        .cart-modal.active {
+            display: flex;
+        }
+
+        .cart-panel {
+            background: white;
+            width: 400px;
+            max-width: 90%;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .cart-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 0;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-item-image span {
+            font-size: 30px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #07c160;
+            font-weight: bold;
+        }
+
+        .cart-item-options {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #07c160;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            color: #07c160;
+        }
+
+        .qty-btn:hover {
+            background: #07c160;
+            color: white;
+        }
+
+        .qty-value {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .cart-footer {
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .checkout-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .order-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .order-modal.active {
+            display: flex;
+        }
+
+        .order-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .order-title {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .order-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #07c160;
+        }
+
+        .options-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .option-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .option-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .option-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            border-color: #07c160;
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
+            color: white;
+            border-color: #07c160;
+        }
+
+        .order-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cancel-btn, .confirm-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cancel-btn {
+            border: 2px solid #ddd;
+            background: white;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-panel {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .payment-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #07c160;
+            margin-bottom: 20px;
+        }
+
+        .order-no-display {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .payment-qr {
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+            border: 3px solid #07c160;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .payment-qr img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .payment-tip {
+            color: #666;
+            font-size: 14px;
+            margin: 15px 0;
+        }
+
+        .payment-amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #07c160;
+            margin: 15px 0;
+        }
+
+        .close-payment {
+            background: #07c160;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-cart svg {
+            width: 80px;
+            height: 80px;
+            fill: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .tag.hot { background: #ffe5e5; color: #ff4757; }
+        .tag.new { background: #e5f9ff; color: #00a8ff; }
+
+        .required { color: #ff4757; }
+
+        .price-tag {
+            background: #07c160;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .search-input { width: 200px; }
+            .cart-panel { width: 100%; }
+            .menu-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+            .options-group { grid-template-columns: 1fr; }
+            .header-content { flex-wrap: wrap; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🍋 柠乐多柠檬茶</div>
+            <input type="text" class="search-input" placeholder="搜索饮品...">
+            <div class="cart-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+                <div class="cart-badge">0</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="menu-container">
+            <div class="menu-header">
+                <div class="menu-title">🥤 精选柠檬茶 <span class="price-tag">统一价 ¥9.9</span></div>
+                <div style="color: #888; font-size: 14px;">全部 7 款饮品</div>
+            </div>
+            <div class="menu-grid" id="menuGrid"></div>
+        </section>
+    </main>
+
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-panel">
+            <div class="cart-header">
+                <div class="cart-title">🛒 购物车</div>
+                <button class="close-cart" id="closeCart">×</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>总计:</span>
+                    <span id="cartTotal">¥0.00</span>
+                </div>
+                <button class="checkout-btn" id="checkoutBtn" disabled>去结算</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-modal" id="orderModal">
+        <div class="order-panel">
+            <div class="order-title">📝 确认订单</div>
+            <div class="order-form">
+                <div class="form-group">
+                    <label class="form-label">姓名 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="customerName" placeholder="请输入您的姓名">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">联系电话 <span class="required">*</span></label>
+                    <input type="tel" class="form-input" id="customerPhone" placeholder="请输入您的手机号">
+                </div>
+                
+                <div class="options-group">
+                    <div class="option-item">
+                        <div class="option-title">🧊 冰度</div>
+                        <div class="option-buttons" id="iceOptions">
+                            <button class="option-btn" data-option="ice" data-value="多冰">多冰</button>
+                            <button class="option-btn selected" data-option="ice" data-value="正常冰">正常冰</button>
+                            <button class="option-btn" data-option="ice" data-value="少冰">少冰</button>
+                        </div>
+                    </div>
+                    <div class="option-item">
+                        <div class="option-title">🍬 糖度</div>
+                        <div class="option-buttons" id="sugarOptions">
+                            <button class="option-btn" data-option="sugar" data-value="多糖">多糖</button>
+                            <button class="option-btn selected" data-option="sugar" data-value="正常糖">正常糖</button>
+                            <button class="option-btn" data-option="sugar" data-value="少糖">少糖</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">备注</label>
+                    <input type="text" class="form-input" id="customerNote" placeholder="例如：尽快制作、打包带走">
+                </div>
+
+                <div class="order-summary" id="orderSummary"></div>
+
+                <div class="order-actions">
+                    <button class="cancel-btn" id="cancelOrder">取消</button>
+                    <button class="confirm-btn" id="confirmOrder">确认下单</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 支付二维码弹窗 -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-panel">
+            <div class="payment-title">💳 微信支付</div>
+            <div class="order-no-display" id="orderNoDisplay">订单号：0001</div>
+            <div class="payment-amount" id="paymentAmount">¥0.00</div>
+            
+            <!-- 微信支付二维码 -->
+            <div class="payment-qr">
+                <!-- ⚠️ 请替换为你的实际微信支付二维码图片 -->
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=微信支付" alt="微信支付二维码" id="paymentQRImage">
+            </div>
+            
+            <div class="payment-tip">
+                <p>📱 请使用微信扫描二维码支付</p>
+                <p style="color: #999; font-size: 12px; margin-top: 5px;">支付后请向店员出示订单号</p>
+            </div>
+            
+            <button class="close-payment" id="closePayment">已完成支付</button>
+        </div>
+    </div>
+
+    <script>
+        // 饮品数据 - 所有价格改为 9.9 元
+        const menuData = [
+            { id: 1, name: '鸭屎香柠檬茶', desc: '凤凰单丛茶底，独特香气，清爽解腻', price: 9.9, tag: 'hot', tagName: '🔥 热销', icon: '🍋' },
+            { id: 2, name: '港式柠檬茶', desc: '经典港式红茶底，浓郁茶香，正宗风味', price: 9.9, tag: '', tagName: '', icon: '🥤' },
+            { id: 3, name: '茉莉香柠檬茶', desc: '茉莉花茶底，花香清新，口感柔和', price: 9.9, tag: 'new', tagName: '⚡⚡招牌', icon: '🌸' },
+            { id: 4, name: '特浓柠檬茶', desc: '加倍茶浓度，茶香浓郁，提神醒脑', price: 9.9, tag: '', tagName: '', icon: '⚡' },
+            { id: 5, name: '话梅柠檬茶', desc: '加入咸话梅，酸甜咸三重口感', price: 9.9, tag: 'hot', tagName: '🔥 热销', icon: '🍒' },
+            { id: 6, name: '泰式柠檬茶', desc: '泰式绿茶底，暴打新鲜柠檬，酸甜清爽', price: 9.9, tag: 'new', tagName: '✨ 新品', icon: '🇹🇭' },
+            { id: 7, name: '蜜桃乌龙柠檬茶', desc: '白桃乌龙茶底，果香茶香完美融合', price: 9.9, tag: 'hot', tagName: '🔥 热销', icon: '🍑' }
+        ];
+
+        // 订单号计数器 - 从 0001 开始
+        let orderCounter = 1;
+        
+        // 从 localStorage 读取上次的订单号（如果存在）
+        const savedOrderNo = localStorage.getItem('orderCounter');
+        if (savedOrderNo) {
+            orderCounter = parseInt(savedOrderNo) + 1;
+        }
+
+        let cart = [];
+        let orderOptions = { ice: '正常冰', sugar: '正常糖' };
+        let currentOrderNo = '';
+
+        const menuGrid = document.getElementById('menuGrid');
+        const cartModal = document.getElementById('cartModal');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const cartBadge = document.querySelector('.cart-badge');
+        const cartIcon = document.querySelector('.cart-icon');
+        const closeCart = document.getElementById('closeCart');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const orderModal = document.getElementById('orderModal');
+        const orderSummary = document.getElementById('orderSummary');
+        const cancelOrder = document.getElementById('cancelOrder');
+        const confirmOrder = document.getElementById('confirmOrder');
+        const paymentModal = document.getElementById('paymentModal');
+        const closePayment = document.getElementById('closePayment');
+        const orderNoDisplay = document.getElementById('orderNoDisplay');
+        const paymentAmount = document.getElementById('paymentAmount');
+        const searchInput = document.querySelector('.search-input');
+        const iceOptions = document.getElementById('iceOptions');
+        const sugarOptions = document.getElementById('sugarOptions');
+
+        function renderMenu(items) {
+            menuGrid.innerHTML = '';
+            items.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                let tagHtml = item.tagName ? `<span class="tag ${item.tag}">${item.tagName}</span>` : '';
+                menuItem.innerHTML = `
+                    <div class="menu-item-image"><span>${item.icon}</span></div>
+                    <div class="menu-item-info">
+                        ${tagHtml}
+                        <div class="menu-item-name">${item.name}</div>
+                        <div class="menu-item-desc">${item.desc}</div>
+                        <div class="menu-item-footer">
+                            <div class="menu-item-price">¥${item.price.toFixed(1)}</div>
+                            <button class="add-btn" data-id="${item.id}">加入购物车</button>
+                        </div>
+                    </div>
+                `;
+                menuGrid.appendChild(menuItem);
+            });
+        }
+
+        renderMenu(menuData);
+
+        iceOptions.addEventListener('click', function(e) {
+            if (e.target.classList.contains('option-btn')) {
+                iceOptions.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+                e.target.classList.add('selected');
+                orderOptions.ice = e.target.dataset.value;
+            }
+        });
+
+        sugarOptions.addEventListener('click', function(e) {
+            if (e.target.classList.contains('option-btn')) {
+                sugarOptions.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+                e.target.classList.add('selected');
+                orderOptions.sugar = e.target.dataset.value;
+            }
+        });
+
+        searchInput.addEventListener('input', function() {
+            const keyword = this.value.trim().toLowerCase();
+            if (keyword === '') {
+                renderMenu(menuData);
+            } else {
+                const filtered = menuData.filter(item => 
+                    item.name.toLowerCase().includes(keyword) || item.desc.toLowerCase().includes(keyword)
+                );
+                renderMenu(filtered);
+            }
+        });
+
+        cartIcon.addEventListener('click', function() {
+            renderCart();
+            cartModal.classList.add('active');
+        });
+
+        closeCart.addEventListener('click', function() {
+            cartModal.classList.remove('active');
+        });
+
+        cartModal.addEventListener('click', function(e) {
+            if (e.target === cartModal) cartModal.classList.remove('active');
+        });
+
+        menuGrid.addEventListener('click', function(e) {
+            if (e.target.classList.contains('add-btn')) {
+                const itemId = parseInt(e.target.dataset.id);
+                addToCart(itemId);
+            }
+        });
+
+        function addToCart(itemId) {
+            const item = menuData.find(i => i.id === itemId);
+            const existingItem = cart.find(i => i.id === itemId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ 
+                    ...item, 
+                    quantity: 1,
+                    ice: orderOptions.ice,
+                    sugar: orderOptions.sugar
+                });
+            }
+            updateCartBadge();
+            const btn = e.target;
+            btn.textContent = '✓ 已添加';
+            btn.style.background = '#07c160';
+            setTimeout(() => {
+                btn.textContent = '加入购物车';
+                btn.style.background = '';
+            }, 1000);
+        }
+
+        function updateCartBadge() {
+            cartBadge.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        function renderCart() {
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                        <div>购物车是空的</div>
+                        <div>快去挑选心仪的饮品吧！</div>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+                cartTotal.textContent = '¥0.00';
+                return;
+            }
+
+            cartItems.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="cart-item-image"><span>${item.icon}</span></div>
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">¥${item.price.toFixed(1)}</div>
+                        <div class="cart-item-options">🧊${item.ice} | 🍬${item.sugar}</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn minus-btn" data-id="${item.id}">-</button>
+                            <span class="qty-value">${item.quantity}</span>
+                            <button class="qty-btn plus-btn" data-id="${item.id}">+</button>
+                        </div>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            cartTotal.textContent = `¥${total.toFixed(1)}`;
+            checkoutBtn.disabled = false;
+
+            document.querySelectorAll('.minus-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    updateQuantity(parseInt(this.dataset.id), -1);
+                });
+            });
+            document.querySelectorAll('.plus-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    updateQuantity(parseInt(this.dataset.id), 1);
+                });
+            });
+        }
+
+        function updateQuantity(itemId, change) {
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) cart = cart.filter(i => i.id !== itemId);
+                updateCartBadge();
+                renderCart();
+            }
+        }
+
+        checkoutBtn.addEventListener('click', function() {
+            cart.forEach(item => {
+                item.ice = orderOptions.ice;
+                item.sugar = orderOptions.sugar;
+            });
+            renderOrderSummary();
+            cartModal.classList.remove('active');
+            orderModal.classList.add('active');
+        });
+
+        function renderOrderSummary() {
+            let html = '<div style="margin-bottom: 10px;"><strong>订单明细：</strong></div>';
+            let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                html += `<div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                    <span>${item.name} x ${item.quantity}</span>
+                    <span>¥${itemTotal.toFixed(1)}</span>
+                </div>`;
+                html += `<div style="font-size: 11px; color: #888; margin-bottom: 8px;">🧊${item.ice} | 🍬${item.sugar}</div>`;
+            });
+            html += `<div style="border-top: 1px solid #ddd; margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between; font-weight: bold;">
+                <span>总计</span><span style="color: #07c160;">¥${total.toFixed(1)}</span>
+            </div>`;
+            orderSummary.innerHTML = html;
+        }
+
+        cancelOrder.addEventListener('click', function() {
+            orderModal.classList.remove('active');
+            cartModal.classList.add('active');
+        });
+
+        orderModal.addEventListener('click', function(e) {
+            if (e.target === orderModal) {
+                orderModal.classList.remove('active');
+                cartModal.classList.add('active');
+            }
+        });
+
+        // 生成订单号 - 从 0001 开始递增
+        function generateOrderNo() {
+            const orderNo = String(orderCounter).padStart(4, '0');
+            orderCounter++;
+            // 保存到 localStorage
+            localStorage.setItem('orderCounter', orderCounter);
+            return orderNo;
+        }
+
+        confirmOrder.addEventListener('click', function() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const note = document.getElementById('customerNote').value.trim();
+
+            if (!name) { alert('请输入您的姓名'); return; }
+            if (!phone) { alert('请输入您的联系电话'); return; }
+
+            // 生成订单号
+            currentOrderNo = generateOrderNo();
+            
+            // 计算总金额
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+            });
+
+            // 关闭订单确认弹窗
+            orderModal.classList.remove('active');
+            
+            // 显示支付二维码弹窗
+            paymentModal.classList.add('active');
+            
+            // 设置订单号和金额
+            orderNoDisplay.textContent = `订单号：${currentOrderNo}`;
+            paymentAmount.textContent = `¥${total.toFixed(1)}`;
+
+            // 清空购物车
+            cart = [];
+            updateCartBadge();
+        });
+
+        // 关闭支付弹窗
+        closePayment.addEventListener('click', function() {
+            paymentModal.classList.remove('active');
+            // 重置表单
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerNote').value = '';
+            // 重置冰度糖度
+            orderOptions = { ice: '正常冰', sugar: '正常糖' };
+            iceOptions.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.dataset.value === '正常冰') btn.classList.add('selected');
+            });
+            sugarOptions.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.dataset.value === '正常糖') btn.classList.add('selected');
+            });
+        });
+
+        paymentModal.addEventListener('click', function(e) {
+            if (e.target === paymentModal) {
+                paymentModal.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                cartModal.classList.remove('active');
+                orderModal.classList.remove('active');
+                paymentModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
